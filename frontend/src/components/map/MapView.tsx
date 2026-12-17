@@ -6,9 +6,9 @@ import { useThemeStore } from "@/shared/lib/theme-store";
 import { useMapData } from "@/hooks/api";
 import type { MapLocation } from "@/types/api";
 
-const darkTileUrl = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const lightTileUrl = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-const tileAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';
+// OpenStreetMap standard tiles: free, open data, no API key required.
+const osmTileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const tileAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 function escapeHtml(str: string | null | undefined): string {
   if (!str) return "";
@@ -43,8 +43,12 @@ function TileSwitcher({ dark }: { dark: boolean }) {
         map.removeLayer(layer);
       }
     });
-    const url = dark ? darkTileUrl : lightTileUrl;
-    L.tileLayer(url, { attribution: tileAttribution, maxZoom: 19, noWrap: true }).addTo(map);
+    L.tileLayer(osmTileUrl, {
+      attribution: tileAttribution,
+      maxZoom: 19,
+      noWrap: true,
+      className: dark ? "map-tiles-dark" : "",
+    }).addTo(map);
   }, [dark, map]);
   return null;
 }
@@ -229,6 +233,9 @@ export default function MapView() {
         .leaflet-container {
           background-color: #0f172a;
         }
+        .map-tiles-dark {
+          filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+        }
         .leaflet-popup-content-wrapper {
           background-color: #1e293b;
           border: 1px solid #334155;
@@ -287,7 +294,7 @@ export default function MapView() {
         style={{ height: "350px", width: "100%" }}
         zoomControl={true}
         scrollWheelZoom={true}
-        attributionControl={false}
+        attributionControl={true}
       >
         <TileSwitcher dark={dark} />
         <FitBounds locations={locations} />
