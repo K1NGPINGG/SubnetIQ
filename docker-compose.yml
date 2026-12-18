@@ -2,6 +2,7 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: subnetiq_postgres
+    restart: unless-stopped
     env_file: .env
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -20,6 +21,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: subnetiq_redis
+    restart: unless-stopped
     volumes:
       - redis_data:/data
     ports:
@@ -35,6 +37,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: subnetiq_backend
+    restart: unless-stopped
     env_file: .env
     environment:
       DATABASE_URL: ${DATABASE_URL}
@@ -64,6 +67,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: subnetiq_celery_worker
+    restart: unless-stopped
     network_mode: host
     env_file: .env
     environment:
